@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+.venv/
+checkpoints/
+data/deepmimo/*.mat
+.DS_Store

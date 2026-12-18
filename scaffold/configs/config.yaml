@@ -1,0 +1,123 @@
+# ============================================================
+# Beam Prediction Based on LLMs - Configuration
+# ============================================================
+# Version 1: Quick Test (빠른 결과 확인용)
+# Version 2: Full Training (전체 학습용)
+# ============================================================
+
+# ----- 버전 선택 -----
+version: 1  # 1: Quick Test, 2: Full Training
+
+# ============================================================
+# Version 1: Quick Test Configuration
+# ============================================================
+v1:
+  # ----- 데이터 설정 -----
+  data:
+    data_dir: "./data/deepmimo"
+    num_users: 10000          # 사용할 사용자 위치 수 (빠른 테스트)
+    num_paths: 3              # 사용할 경로 수 (LOS + 2 NLOS)
+    train_ratio: 0.8
+    val_ratio: 0.1
+    test_ratio: 0.1
+    
+  # ----- 시스템 파라미터 -----
+  system:
+    carrier_freq: 28e9        # 28 GHz
+    num_antennas: 32          # BS 안테나 수 (M)
+    num_beams: 32             # 코드북 크기 (Q = M)
+    antenna_spacing: 0.5      # d/λ = 0.5
+    
+  # ----- 채널 모델 파라미터 -----
+  channel:
+    path_powers: [0.8, 0.15, 0.05]  # 경로별 전력 분배
+    
+  # ----- 시계열 파라미터 -----
+  sequence:
+    input_window: 40          # U: 과거 관측 윈도우
+    prediction_horizon: 10    # H: 미래 예측 지평
+    stride: 1                 # 슬라이딩 윈도우 스트라이드
+    
+  # ----- 모델 파라미터 -----
+  model:
+    backbone: "gpt2"          # 백본 모델
+    patch_length: 8           # Lp: 패치 길이
+    patch_stride: 4           # S: 패치 스트라이드
+    d_model: 64               # 특징 차원 (dm)
+    num_heads: 4              # 어텐션 헤드 수
+    dropout: 0.1
+    freeze_backbone: true     # 백본 동결 여부
+    
+  # ----- 학습 파라미터 -----
+  training:
+    batch_size: 32
+    num_epochs: 10
+    learning_rate: 1e-4
+    weight_decay: 1e-5
+    scheduler: "cosine"
+    warmup_epochs: 1
+    
+  # ----- 기타 설정 -----
+  misc:
+    seed: 42
+    num_workers: 2
+    device: "cuda"            # cuda or cpu
+    save_dir: "./checkpoints/v1"
+    log_dir: "./logs/v1"
+
+# ============================================================
+# Version 2: Full Training Configuration
+# ============================================================
+v2:
+  # ----- 데이터 설정 -----
+  data:
+    data_dir: "./data/deepmimo"
+    num_users: -1             # -1: 전체 데이터 사용
+    num_paths: 3
+    train_ratio: 0.8
+    val_ratio: 0.1
+    test_ratio: 0.1
+    
+  # ----- 시스템 파라미터 -----
+  system:
+    carrier_freq: 28e9
+    num_antennas: 32
+    num_beams: 32
+    antenna_spacing: 0.5
+    
+  # ----- 채널 모델 파라미터 -----
+  channel:
+    path_powers: [0.8, 0.15, 0.05]
+    
+  # ----- 시계열 파라미터 -----
+  sequence:
+    input_window: 40
+    prediction_horizon: 10
+    stride: 1
+    
+  # ----- 모델 파라미터 -----
+  model:
+    backbone: "gpt2"
+    patch_length: 8
+    patch_stride: 4
+    d_model: 128
+    num_heads: 8
+    dropout: 0.1
+    freeze_backbone: true
+    
+  # ----- 학습 파라미터 -----
+  training:
+    batch_size: 64
+    num_epochs: 50
+    learning_rate: 1e-4
+    weight_decay: 1e-5
+    scheduler: "cosine"
+    warmup_epochs: 5
+    
+  # ----- 기타 설정 -----
+  misc:
+    seed: 42
+    num_workers: 4
+    device: "cuda"
+    save_dir: "./checkpoints/v2"
+    log_dir: "./logs/v2"
